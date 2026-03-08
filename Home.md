@@ -6,7 +6,7 @@
 ### Vision
 
 
-### Architecture
+### [Architecture](https://github.com/amitrajeet7635/Gathr/wiki/Architecture)
 
 ### System Diagram
 
