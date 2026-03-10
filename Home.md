@@ -16,5 +16,5 @@ Learn more about each section to understand the complete end-to-end architecture
 
 ## MISCELLANEOUS
 #### [App Demos](https://github.com/amitrajeet7635/Gathr/wiki/App-Demos)
-#### [Testing the App](https://github.com/amitrajeet7635/Gathr/wiki/How-to-Install)
+#### [Testing the App](https://github.com/amitrajeet7635/Gathr/wiki/Setup-&-Installation-Guide)
 
