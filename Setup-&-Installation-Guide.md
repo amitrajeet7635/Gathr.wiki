@@ -114,7 +114,114 @@ Because of this:
 
 ```
 Backend Setup Guide
-(To be added)
+## Prerequisites
+
+- Node.js 20 LTS
+- pnpm 9+
+- Solana CLI 3.0+
+- Anchor CLI 0.32.1
+- A funded devnet keypair at `~/.config/solana/gathr-dev.json`
+
+---
+
+## Environment Setup
+
+```bash
+cp .env.example .env
+# Fill in all required variables — server will not start with missing config
+```
+
+Required variables are validated at startup using Zod. See `src/config/env.ts` for the full schema. The server exits with a descriptive error message if any required variable is absent or malformed.
+
+---
+
+## Running Migrations
+
+```bash
+# Migrations are raw SQL files in src/db/migrations/
+# Run in order — they are idempotent (IF NOT EXISTS on all objects)
+psql $DATABASE_URL -f src/db/migrations/001_create_events.sql
+psql $DATABASE_URL -f src/db/migrations/002_create_attendances.sql
+psql $DATABASE_URL -f src/db/migrations/003_create_sparks.sql
+psql $DATABASE_URL -f src/db/migrations/004_create_metadata_cache.sql
+```
+
+---
+
+## Running the Dev Server
+
+```bash
+pnpm install
+pnpm dev
+# Fastify starts on PORT from .env (default 3000)
+# pino-pretty formats logs in development
+```
+
+---
+
+## Running Tests
+
+```bash
+pnpm test              # vitest unit + integration
+pnpm test:coverage     # with @vitest/coverage-v8
+```
+
+---
+
+## One-Time Infrastructure Setup
+
+These scripts run once per environment. They create permanent on-chain infrastructure that the application depends on.
+
+```bash
+# Create Bubblegum V2 Merkle trees for POAP and Spark cNFTs
+pnpm tsx scripts/setup/create-trees.ts
+
+# Register Helius webhooks for all five program IDs
+pnpm tsx scripts/setup/register-webhooks.ts
+
+# After mainnet deploy: move upgrade authority to Squads multisig
+pnpm tsx scripts/admin/update-program-authority.ts
+```
+
+---
+
+## Project Structure
+
+```
+src/
+├── config/         env validation, Solana RPC, Anchor provider, Pino logger
+├── programs/       Anchor IDLs, typed clients, account type definitions
+├── services/       IPFS, cNFT, DAS, Transaction, Reputation, Notification
+├── routes/         Fastify route plugins — one folder per domain
+├── webhooks/       Helius webhook entry + per-program event handlers
+├── jobs/           BullMQ queue definitions + worker implementations
+├── db/             pg-pool client, SQL migrations, typed repositories
+├── middleware/     Wallet signature auth, Seeker attestation check
+└── utils/          PDA derivation, Result<T,E> type, base58 helpers
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js 20 LTS |
+| Framework | Fastify v4 + fastify-plugin |
+| Language | TypeScript 5 (strict mode, no `any`) |
+| Blockchain SDK | @coral-xyz/anchor 0.32.1 + @solana/web3.js |
+| cNFT | @metaplex-foundation/mpl-bubblegum v4 (Bubblegum V2) |
+| RPC + Webhooks | Helius |
+| IPFS | helia + @helia/unixfs |
+| Pinning | pinata-web3 |
+| Permanent Storage | Arweave via NFT.Storage |
+| Database | PostgreSQL 16 via pg + pg-pool (no ORM) |
+| Cache + Queues | Redis via ioredis + BullMQ |
+| Push | firebase-admin (FCM) |
+| Validation | zod |
+| Logging | pino + pino-pretty |
+| Testing | vitest + @vitest/coverage-v8 |
+
 ```
 
 ---
@@ -124,3 +231,5 @@ Backend Setup Guide
 - BLE discovery only works when the user explicitly enables it inside the app.
 - NFC check-ins require physical NFC tags to test the full flow.
 - The project was developed during a hackathon and some components may still be experimental.
+- The events injected in the community page has been done through backend POST request and not via Admin Panel
+- In the final version launch on dApp store will have the entire Admin control as well
